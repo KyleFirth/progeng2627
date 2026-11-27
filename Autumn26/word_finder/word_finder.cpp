@@ -2,7 +2,8 @@
 #include <vector>
 #include <string>
 
-
+//function find_words
+//takes in the grid, words vectors and writes the output to the solution, not_found vectors. 
 void find_words(
     const std::vector<std::string>& grid, 
     const std::vector<std::string>& words,
