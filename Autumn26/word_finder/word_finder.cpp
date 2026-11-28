@@ -2,23 +2,49 @@
 #include <vector>
 #include <string>
 
-
-//function wordLocationsInitialise
-//This function takes all the words being searched for, and puts them into a vector of pairs, with the 
-//first pair being the word, and the seccond pair itself being a pair, containing the co-ordinates of 
-//the first letter of this word in the position where it is in the grid (if the word is not in the grid, 
-//then its co-ordinates are {-1, -1}. 
-//Therefore, each element of the vector follows the structure: 
-//{word, {column position, row position}}. 
-void wordLocationsInitialise(
-    std::vector<std::pair<std::string, std::pair<int, int>>>& wordLocations,
-    const std::vector<std::string>& words
+void searchGrid(
+    const std::vector<std::string>& grid,
+    std::string word,
+    std::pair<int, std::pair<int, int>>& wordOccurences
 )
 {
-    for(int i = 0; i < words.size(); i++){
-        wordLocations.push_back({words[i],{-1, -1}});
+    std::string trialWord;
+    if(word.size() <= grid[0].size()){
+        for(int rowNumber = 0; rowNumber < grid.size(); rowNumber++){
+        //Search for the word in each row. 
+        for(int colNumber = 0; colNumber < grid[0].size() - word.size() + 1; colNumber++){
+            trialWord = "";
+            for(int letter = 0; letter < word.size(); letter++){ //reading the possible word from the grid. 
+                trialWord.push_back(grid[rowNumber][colNumber + letter]);
+            }
+            if(trialWord == word){
+                wordOccurences = {1, {rowNumber, colNumber}};
+                return;
+                }
+            }
+        }
     }
+    
+    if(word.size() <= grid.size()){
+        for(int colNumber = 0; colNumber < grid[0].size(); colNumber++){
+            //Search for the word in each column if not already found in a row (otherwise we would return early). 
+            for(int rowNumber = 0; rowNumber < grid.size() - word.size() + 1; rowNumber++){
+                trialWord = "";
+                for(int letter = 0; letter < word.size(); letter++){ //reading the possible word from the grid. 
+                    trialWord.push_back(grid[rowNumber + letter][colNumber]);
+                }
+                if(trialWord == word){
+                    wordOccurences = {2, {rowNumber, colNumber}};
+                    return;
+                }
+            }
+        }
+    }
+
+    wordOccurences = {0, {0, 0}};
+    return;
 }
+
 
 //function find_words
 //takes in the grid, words vectors and writes the output to the solution, not_found vectors. 
@@ -29,40 +55,40 @@ void find_words(
     std::vector<std::string>& not_found
 )
 {
-    //Put all the words being searched for into a vector, and then replace the found words with #; 
-    //then at the end we can put all of the words that aren't # into not_found. 
-    //This avoids the expensive operation of constantly removing words from the middle of a vector, and
-    //means that we can check for less and less words as words are found. 
-    std::vector<std::pair<std::string, std::pair<int, int>>> wordLocations;
-    wordLocationsInitialise(wordLocations, words);
+    //We make a data structure to record whether each word 
+    //occurs in a row (1), a column (2) or not at all (0). 
+    //For a word that does occur, we then store the co-ordinates
+    //of its first letter in the second pair, in the format 
+    //<row, col>, which will allow us to generate the solutions 
+    //later. If the word does not occur, its co-ordinates will
+    //be <-1, -1>. An example would be <2, <2, 4>> for a word that 
+    //exists in a column, with its first letter occuring on the 
+    //3rd row in the 5th column. 
+    std::pair<int, std::pair<int, int>> wordOccurences; 
+                                        
+    for(int row = 0; row < grid.size(); row++){
+        solution.push_back("");
+        for(int col = 0; col < grid[0].size(); col++){
+            solution[row].push_back('#');
+        }
+    }
 
-
-
-    
-    //Iterate through every column of the word grid. 
-    for(int colIndex = 0; colIndex < grid.size(); colIndex++){
-        //Iterate through every row of the word grid. 
-        for(int rowIndex = 0; rowIndex < grid[0].size(); rowIndex++){
-            //Iterate through every word that hasn't yet been found.  
-            for(int wordIndex = 0; wordIndex < wordLocations.size(); wordIndex++){
-                //Check if a letter in the grid matches the current word not yet found being looked
-                //at, by comparing from wordLocations; ensures that it does not check for a word that has already been found.  
-                if(
-                    (wordLocations[wordIndex].first[0] == grid[colIndex][rowIndex])
-                    &&
-                    (wordLocations[wordIndex].second.first!=-1)
-                ){
-                    //Ensure that there is enough space for the word being searched for to actually be in the row. 
-                    //This will prevent the algorithm from trying to reference an index outside of a valid range. 
-                    if((grid[0].size() - rowIndex) >= wordLocations[wordIndex].first.size()){
-                        for(int i = 1; i < wordLocations[wordIndex].first.size(); i++){
-                            if(grid[colIndex][rowIndex + i] != wordLocations[wordIndex].first[i]){
-                                //This means that the word isn't here, so we want to keep the position as 
-                                //{-1, -1} for now. 
-                            }
-                        }
-                    }
-                }
+    for(int wordNumber = 0; wordNumber < words.size(); wordNumber++){
+        searchGrid(grid, words[wordNumber], wordOccurences);
+        if(wordOccurences.first == 0){
+            //The word was neither found in a row nor a column. 
+            not_found.push_back(words[wordNumber]);
+        }
+        else if(wordOccurences.first == 1){
+            //The word has been found and occurs in a row. 
+            for(int colNumber = 0; colNumber < words[wordNumber].size(); colNumber++){
+                solution[wordOccurences.second.first][wordOccurences.second.second + colNumber] = words[wordNumber][colNumber];
+            }
+        }
+        else if(wordOccurences.first == 2){
+            //The word has been found and occurs in a column. 
+            for(int rowNumber = 0; rowNumber < words[wordNumber].size(); rowNumber++){
+                solution[wordOccurences.second.first + rowNumber][wordOccurences.second.second] = words[wordNumber][rowNumber];
             }
         }
     }
@@ -76,12 +102,12 @@ int main(){
         "xappleg",
         "dzeazkg",
         "zwazzbx",
-        "dxnqzoy",
-        "qyueytp",
-        "pythtyg"
+        "dxnqzon",
+        "qyueyte",
+        "pythend"
     };
 
-    std::vector<std::string> words = {"peanut", "bot", "mango", "apple", "cinnamon"};
+    std::vector<std::string> words = {"peanut", "bot", "mango", "apple", "cinnamon", "end", "ned"};
     std::vector<std::string> solution;
     std::vector<std::string> not_found;
 
@@ -91,9 +117,9 @@ int main(){
         "#apple#",
         "##e####",
         "##a##b#",
-        "##n##o#",
-        "##u##t#",
-        "##t####"
+        "##n##on",
+        "##u##te",
+        "##t#end"
     };
 
     std::vector<std::string> expected_not_found = {"mango", "cinnamon"};
