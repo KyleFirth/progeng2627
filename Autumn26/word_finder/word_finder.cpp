@@ -2,29 +2,44 @@
 #include <vector>
 #include <string>
 
+
+
+//function searchGrid
+//This function takes in the grid (by const reference), the word that is being searched for in the grid, 
+//and the wordOccurences data structure, which is explained at the start of the find_words function. 
+//The function then checks the rows and then the columns of the grid for the word, and outputs whether the 
+//word was not found, found in a row, or found in a column, and, if the word was found, the co-ordinates
+//of the first letter of the word in the grid. 
 void searchGrid(
     const std::vector<std::string>& grid,
     std::string word,
     std::pair<int, std::pair<int, int>>& wordOccurences
 )
 {
-    std::string trialWord;
+    std::string trialWord; //Allows us to read what we think could be the word from the grid, and compare it with the word to see if it matches. 
+    //We need to ensure that if the word is longer than the row length, (or the column length later) that we do not try to search for it, otherwise our function will enter undefined behaviour. 
     if(word.size() <= grid[0].size()){
+        //We want to search through every row in the grid for the word. 
         for(int rowNumber = 0; rowNumber < grid.size(); rowNumber++){
         //Search for the word in each row. 
         for(int colNumber = 0; colNumber < grid[0].size() - word.size() + 1; colNumber++){
+            //Ensures the trial word variable is empty. 
             trialWord = "";
+            //reads the trialWord. 
             for(int letter = 0; letter < word.size(); letter++){ //reading the possible word from the grid. 
                 trialWord.push_back(grid[rowNumber][colNumber + letter]);
             }
+            //Checks to see if the word in question is present at this location. 
             if(trialWord == word){
-                wordOccurences = {1, {rowNumber, colNumber}};
+                wordOccurences = {1, {rowNumber, colNumber}}; //first is 1 because the word occurs in a row. 
                 return;
                 }
             }
         }
     }
     
+    //Does the same thing as above, but searching for whether the row occurs in a column rather than a row. 
+    //This code only runs if the word has not been found in a row. 
     if(word.size() <= grid.size()){
         for(int colNumber = 0; colNumber < grid[0].size(); colNumber++){
             //Search for the word in each column if not already found in a row (otherwise we would return early). 
@@ -34,15 +49,29 @@ void searchGrid(
                     trialWord.push_back(grid[rowNumber + letter][colNumber]);
                 }
                 if(trialWord == word){
-                    wordOccurences = {2, {rowNumber, colNumber}};
+                    wordOccurences = {2, {rowNumber, colNumber}}; //first is 2 because the word occurs in a column. 
                     return;
                 }
             }
         }
     }
 
-    wordOccurences = {0, {0, 0}};
+    wordOccurences = {0, {0, 0}}; //first is 0 because the word does not occur in the grid. 
     return;
+}
+
+
+//function initialiseSolution
+//Takes in the grid by const reference, and the solution vector by reference. 
+//It then fills the solution vector with the character '#', so that it is the 
+//same size as the grid. 
+void initialiseSolution(const std::vector<std::string>& grid, std::vector<std::string>& solution){
+    for(int row = 0; row < grid.size(); row++){
+        solution.push_back("");
+        for(int col = 0; col < grid[0].size(); col++){
+            solution[row].push_back('#');
+        }
+    }
 }
 
 
@@ -55,7 +84,8 @@ void find_words(
     std::vector<std::string>& not_found
 )
 {
-    //We make a data structure to record whether each word 
+    //This is the wordOccurences data structure. 
+    //It records whether or not each word 
     //occurs in a row (1), a column (2) or not at all (0). 
     //For a word that does occur, we then store the co-ordinates
     //of its first letter in the second pair, in the format 
@@ -65,14 +95,15 @@ void find_words(
     //exists in a column, with its first letter occuring on the 
     //3rd row in the 5th column. 
     std::pair<int, std::pair<int, int>> wordOccurences; 
-                                        
-    for(int row = 0; row < grid.size(); row++){
-        solution.push_back("");
-        for(int col = 0; col < grid[0].size(); col++){
-            solution[row].push_back('#');
-        }
-    }
+                                   
+    
+    //initialise the solution vector. 
+    initialiseSolution(grid, solution);
 
+    //iterate through the words vector, in order to search the grid for every word in the words vector. 
+    //after searching for each word, we immediately put it into the not_found vector if not found, and
+    //into the solution grid if found, so that we can reuse our wordOccurences variable for the next 
+    //word we are going to search for. 
     for(int wordNumber = 0; wordNumber < words.size(); wordNumber++){
         searchGrid(grid, words[wordNumber], wordOccurences);
         if(wordOccurences.first == 0){
