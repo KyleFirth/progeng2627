@@ -2,6 +2,14 @@
 #include <vector>
 #include <string>
 
+
+//function wordLocationsInitialise
+//This function takes all the words being searched for, and puts them into a vector of pairs, with the 
+//first pair being the word, and the seccond pair itself being a pair, containing the co-ordinates of 
+//the first letter of this word in the position where it is in the grid (if the word is not in the grid, 
+//then its co-ordinates are {-1, -1}. 
+//Therefore, each element of the vector follows the structure: 
+//{word, {column position, row position}}. 
 void wordLocationsInitialise(
     std::vector<std::pair<std::string, std::pair<int, int>>>& wordLocations,
     const std::vector<std::string>& words
@@ -28,16 +36,32 @@ void find_words(
     std::vector<std::pair<std::string, std::pair<int, int>>> wordLocations;
     wordLocationsInitialise(wordLocations, words);
 
+
+
     
     //Iterate through every column of the word grid. 
     for(int colIndex = 0; colIndex < grid.size(); colIndex++){
         //Iterate through every row of the word grid. 
         for(int rowIndex = 0; rowIndex < grid[0].size(); rowIndex++){
             //Iterate through every word that hasn't yet been found.  
-            for(int wordIndex = 0; wordIndex < not_found.size(); wordIndex++){
-                //Check if a letter in the grid matches the first letter of any of the words not yet found. 
-                if(not_found[wordIndex][0] == grid[colIndex][rowIndex]){
-                    
+            for(int wordIndex = 0; wordIndex < wordLocations.size(); wordIndex++){
+                //Check if a letter in the grid matches the current word not yet found being looked
+                //at, by comparing from wordLocations; ensures that it does not check for a word that has already been found.  
+                if(
+                    (wordLocations[wordIndex].first[0] == grid[colIndex][rowIndex])
+                    &&
+                    (wordLocations[wordIndex].second.first!=-1)
+                ){
+                    //Ensure that there is enough space for the word being searched for to actually be in the row. 
+                    //This will prevent the algorithm from trying to reference an index outside of a valid range. 
+                    if((grid[0].size() - rowIndex) >= wordLocations[wordIndex].first.size()){
+                        for(int i = 1; i < wordLocations[wordIndex].first.size(); i++){
+                            if(grid[colIndex][rowIndex + i] != wordLocations[wordIndex].first[i]){
+                                //This means that the word isn't here, so we want to keep the position as 
+                                //{-1, -1} for now. 
+                            }
+                        }
+                    }
                 }
             }
         }
