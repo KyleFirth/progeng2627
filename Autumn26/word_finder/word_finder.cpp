@@ -172,4 +172,57 @@ int main(){
         std::cout << not_found[i] << std::endl;
     }
 
+    grid = {
+        "xapplegorange",
+        "dzeazkgawendo",
+        "zwazzbxwodnis",
+        "dxnqzonfnciao",
+        "qyueyteaowndi",
+        "pythendcnaoen",
+        "pythendcnaoen",
+        "pyfhendcnaoen",
+        "pyihendcnaoen",
+        "pyghendcnaoen",
+        "pythendcnaoen"
+    };
+
+    words = {"peanut", "bot", "mango", "apple", "cinnamon", "end", "ned", "orange", "fig"};
+    solution = {};
+    not_found = {};
+
+    find_words(grid, words, solution, not_found); 
+
+    expected_solution = {
+        "#apple#orange",
+        "##e######end#",
+        "##a##b#######",
+        "##n##on######",
+        "##u##te######",
+        "##t###d######",
+        "#############",
+        "##f##########",
+        "##i##########",
+        "##g##########",
+        "#############"
+    };
+
+    expected_not_found = {"mango", "cinnamon"};
+
+    if( (solution == expected_solution) && (not_found == expected_not_found) ){
+        std::cout << "test passed" << std::endl;
+    }
+    else{
+        std::cout << "test failed" << std::endl;
+    }
+
+    std::cout << "solution:" << std::endl;
+    for(int i = 0; i < solution.size(); i++){
+        std::cout << solution[i] << std::endl;
+    }
+
+    std::cout << "not found:" << std::endl;
+    for(int i = 0; i < not_found.size(); i++){
+        std::cout << not_found[i] << std::endl;
+    }
+
 }
