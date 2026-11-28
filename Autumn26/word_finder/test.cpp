@@ -3,19 +3,23 @@
 #include <vector>
 
 int main(){
-    std::vector<std::string> a = {"Hi", "Hello"}, b = {"Hi", "Hello"};
-    if(a == b){
-        std::cout << "Match" << std::endl;
+    std::vector<std::string> grid = {
+        "xappleg",
+        "dzeazkg",
+        "zwazzbx",
+        "dxnqzoy",
+        "qyueytp",
+        "pythtyg"
+    };
+    std::vector<std::string> blankSolution;
+    for(int row = 0; row < grid.size(); row++){
+        blankSolution.push_back("");
+        for(int col = 0; col < grid[0].size(); col++){
+            blankSolution[row].push_back('#');
+        }
     }
-    if(a[0] == b[0]){
-        std::cout << "Match" << std::endl;
-    }
-    if(a[0][1] == b[0][1]){
-        std::cout << "Match" << std::endl;
-        std::cout << a[0][1] << ", " << b[0][1] << std::endl;
-    }
-    if(a[1][3] == b[1][3]){
-        std::cout << "Match" << std::endl;
-        std::cout << a[1][3] << ", " << b[1][3] << std::endl;
+
+    for(int i = 0; i < blankSolution.size(); i++){
+        std::cout << blankSolution[i] << std::endl;
     }
 }

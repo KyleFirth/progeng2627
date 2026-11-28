@@ -5,7 +5,7 @@
 void searchGrid(
     const std::vector<std::string>& grid,
     std::string word,
-    std::vector<std::pair<int, std::pair<int, int>>>& wordOccurences
+    std::pair<int, std::pair<int, int>>& wordOccurences
 )
 {
     std::string trialWord;
@@ -17,7 +17,7 @@ void searchGrid(
                 trialWord.push_back(grid[rowNumber][colNumber + letter]);
             }
             if(trialWord == word){
-                wordOccurences.push_back({1, {rowNumber, colNumber}});
+                wordOccurences = {1, {rowNumber, colNumber}};
                 return;
             }
         }
@@ -31,12 +31,12 @@ void searchGrid(
                 trialWord.push_back(grid[rowNumber + letter][colNumber]);
             }
             if(trialWord == word){
-                wordOccurences.push_back({2, {rowNumber, colNumber}});
+                wordOccurences = {2, {rowNumber, colNumber}};
                 return;
             }
         }
     }
-    wordOccurences.push_back({0, {0, 0}});
+    wordOccurences = {0, {0, 0}};
     return;
 }
 
@@ -59,10 +59,33 @@ void find_words(
     //be <-1, -1>. An example would be <2, <2, 4>> for a word that 
     //exists in a column, with its first letter occuring on the 
     //3rd row in the 5th column. 
-    std::vector<std::pair<int, std::pair<int, int>>> wordOccurences; 
+    std::pair<int, std::pair<int, int>> wordOccurences; 
                                         
+    for(int row = 0; row < grid.size(); row++){
+        solution.push_back("");
+        for(int col = 0; col < grid[0].size(); col++){
+            solution[row].push_back('#');
+        }
+    }
+
     for(int wordNumber = 0; wordNumber < words.size(); wordNumber++){
         searchGrid(grid, words[wordNumber], wordOccurences);
+        if(wordOccurences.first == 0){
+            //The word was neither found in a row nor a column. 
+            not_found.push_back(words[wordNumber]);
+        }
+        else if(wordOccurences.first == 1){
+            //The word has been found and occurs in a row. 
+            for(int colNumber = 0; colNumber < words[wordNumber].size(); colNumber++){
+                solution[wordOccurences.second.first][wordOccurences.second.second + colNumber] = words[wordNumber][colNumber];
+            }
+        }
+        else if(wordOccurences.first == 2){
+            //The word has been found and occurs in a column. 
+            for(int rowNumber = 0; rowNumber < words[wordNumber].size(); rowNumber++){
+                solution[wordOccurences.second.first + rowNumber][wordOccurences.second.second] = words[wordNumber][rowNumber];
+            }
+        }
     }
 
 }
